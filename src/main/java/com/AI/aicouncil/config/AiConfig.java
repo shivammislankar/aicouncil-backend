@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Builds the council's LLM chain: all configured Gemini free-tier models in
- * order (only ~20 requests/day each — {@link FallbackChatModel} skips any
+ * order (daily request caps in application.yaml — {@link FallbackChatModel} skips any
  * that are rate-limited), then Groq as the final fallback. Both are
  * OpenAI-compatible endpoints on free tiers; no card required.
  */

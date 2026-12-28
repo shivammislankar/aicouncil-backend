@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /**
  * Ordered provider chain for every council LLM call: several Gemini free-tier
- * models first (only ~20 requests/day each — see application.yaml), Groq last.
+ * models first (daily request caps in application.yaml), Groq last.
  *
  * <p>Two mechanisms keep free-tier limits transparent to callers:</p>
  * <ol>

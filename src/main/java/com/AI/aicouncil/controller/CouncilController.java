@@ -76,8 +76,8 @@ public class CouncilController {
         DailyUsageQuota.Result quota = dailyQuota.tryConsume(uid);
         if (quota != DailyUsageQuota.Result.ALLOWED) {
             String message = quota == DailyUsageQuota.Result.USER_LIMIT
-                    ? "You've reached today's limit of " + dailyQuota.perUserDaily() + " questions. It resets at 00:00 UTC."
-                    : "Veritas has reached its daily capacity on the free model tiers. Please try again tomorrow.";
+                    ? "You've reached today's limit of " + dailyQuota.perUserDaily() + " questions. It resets at midnight Pacific time."
+                    : "Veritas has answered all the questions it can today, across all users. The limit resets at midnight Pacific time.";
             return ResponseEntity
                     .status(429)
                     .header("Retry-After", String.valueOf(dailyQuota.secondsUntilReset()))

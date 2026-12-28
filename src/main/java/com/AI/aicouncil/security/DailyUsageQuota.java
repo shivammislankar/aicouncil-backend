@@ -7,7 +7,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,17 +15,19 @@ import java.util.Map;
  * Daily budgets on top of the per-minute {@link UserRateLimiter}.
  *
  * <p>Every council question costs five LLM calls, and the free tiers give the
- * whole site only a few hundred calls a day. The per-minute limiter stops
+ * whole site only about 640 calls a day (see application.yaml). The per-minute limiter stops
  * bursts; this stops one account (or a handful of throwaway accounts) from
  * draining the day's quota for everyone.</p>
  *
  * <ul>
- *   <li><b>Per user</b> — at most {@code perUserDaily} questions per UTC day.</li>
- *   <li><b>Global</b> — at most {@code globalDaily} questions per UTC day across
+ *   <li><b>Per user</b> — at most {@code perUserDaily} questions per day.</li>
+ *   <li><b>Global</b> — at most {@code globalDaily} questions per day across
  *       all users, so new accounts can't be farmed to bypass the per-user cap.</li>
  * </ul>
  *
- * <p>Counters reset at 00:00 UTC. They live in memory, so a restart also
+ * <p>Counters reset at midnight in {@code resetZone}. For council questions that
+ * is Pacific time, because Gemini's daily quotas reset then: resetting earlier
+ * would let two of our days land inside one Gemini day. They live in memory, so a restart also
  * resets them — acceptable for a single free-tier instance.</p>
  */
 @Component
@@ -35,6 +37,7 @@ public class DailyUsageQuota {
 
     private final int perUserDaily;
     private final int globalDaily;
+    private final ZoneId resetZone;
     private Clock clock = Clock.systemUTC();
 
     private LocalDate day;
@@ -42,10 +45,12 @@ public class DailyUsageQuota {
     private int global;
 
     public DailyUsageQuota(
-            @Value("${rate-limit.per-user-daily:25}") int perUserDaily,
-            @Value("${rate-limit.global-daily:200}") int globalDaily) {
+            @Value("${rate-limit.per-user-daily:10}") int perUserDaily,
+            @Value("${rate-limit.global-daily:100}") int globalDaily,
+            @Value("${rate-limit.reset-zone:America/Los_Angeles}") ZoneId resetZone) {
         this.perUserDaily = Math.max(1, perUserDaily);
         this.globalDaily = Math.max(1, globalDaily);
+        this.resetZone = resetZone;
     }
 
     /** Test hook. */
@@ -72,11 +77,11 @@ public class DailyUsageQuota {
         if (global > 0) global--;
     }
 
-    /** Seconds until the counters reset (next 00:00 UTC), at least 1. */
+    /** Seconds until the counters reset (next midnight in the reset zone), at least 1. */
     public long secondsUntilReset() {
         Instant now = clock.instant();
-        Instant midnight = LocalDate.ofInstant(now, ZoneOffset.UTC).plusDays(1)
-                .atStartOfDay().toInstant(ZoneOffset.UTC);
+        Instant midnight = LocalDate.ofInstant(now, resetZone).plusDays(1)
+                .atStartOfDay(resetZone).toInstant();
         return Math.max(1, Duration.between(now, midnight).getSeconds());
     }
 
@@ -85,7 +90,7 @@ public class DailyUsageQuota {
     }
 
     private void rollover() {
-        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+        LocalDate today = LocalDate.ofInstant(clock.instant(), resetZone);
         if (!today.equals(day)) {
             day = today;
             perUser.clear();
