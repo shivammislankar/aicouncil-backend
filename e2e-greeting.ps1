@@ -12,6 +12,11 @@ if (-not $u.idToken) { "signup failed"; exit 1 }
 function Ask($q) {
     [IO.File]::WriteAllText($req, (@{ question = $q } | ConvertTo-Json -Compress))
     $m = & curl.exe -sS -m 180 -o $resp -w "%{http_code} %{time_total}" -X POST "$BASE/api/council/ask" -H "Content-Type: application/json" -H "Authorization: Bearer $($u.idToken)" --data "@$req"
+    if ($m -like "429 *") {
+        # The per-user burst limit defaults to 5 questions per 60 seconds: wait it out and retry once.
+        Start-Sleep -Seconds 61
+        $m = & curl.exe -sS -m 180 -o $resp -w "%{http_code} %{time_total}" -X POST "$BASE/api/council/ask" -H "Content-Type: application/json" -H "Authorization: Bearer $($u.idToken)" --data "@$req"
+    }
     $j = Get-Content -Raw $resp | ConvertFrom-Json
     $g = if ($j.payload.PSObject.Properties.Name -contains 'greeting') { $j.payload.greeting } else { "FIELD ABSENT" }
     "{0,-34} code/time={1,-18} greeting={2}" -f $q, $m, $g
