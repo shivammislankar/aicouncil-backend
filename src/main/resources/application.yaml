@@ -46,13 +46,18 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:https://ai-council-one-livid.vercel.app}
 
 # Abuse / quota protection for POST /api/council/ask.
-# Each question costs ~5 LLM calls; the free tiers give the whole site a few
-# hundred calls a day, so these defaults keep one account from draining it.
+# Each question costs 5 LLM calls when nothing fails. Free-tier requests per
+# day (checked 2026-12-28, see the llm section): Gemini Flash-Lite 500 + other
+# Gemini models 40 + Groq 100 = 640. So 100 questions x 5 = 500 calls, which
+# leaves about 140 for retries and failed runs. If the provider limits change,
+# set global-daily to roughly (requests per day x 0.8) / 5.
+# Days start at midnight Pacific, when Gemini's daily quotas reset.
 rate-limit:
   window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
   max-per-window: ${RATE_LIMIT_MAX_PER_WINDOW:5}
-  per-user-daily: ${RATE_LIMIT_PER_USER_DAILY:25}
-  global-daily: ${RATE_LIMIT_GLOBAL_DAILY:200}
+  per-user-daily: ${RATE_LIMIT_PER_USER_DAILY:10}
+  global-daily: ${RATE_LIMIT_GLOBAL_DAILY:100}
+  reset-zone: America/Los_Angeles
 
 council:
   # Hard cap on one council run (all five stages, retries included).
@@ -82,15 +87,21 @@ brevo:
 # Both are OpenAI-compatible endpoints on free tiers (no card required).
 llm:
   gemini:
-    # Google Gemini free tier: only ~20 requests/day PER MODEL
-    # (GenerateRequestsPerDayPerProjectPerModel-FreeTier) — so we rotate
-    # across every available model; FallbackChatModel skips any that is
-    # currently rate-limited without even making the call.
+    # Google Gemini free tier, requests/day per model per project:
+    # Flash-Lite 500, each Flash model 20. Google does not publish these; they
+    # are what other developers report. Your own numbers are at
+    # https://aistudio.google.com/rate-limit
+    # Google now answers 3.7-flash with 3.8-flash and 3.5-flash with 3.6-flash,
+    # so count those four as two quotas (40 a day), not four.
+    # FallbackChatModel skips any model that is currently rate-limited.
     base-url: https://generativelanguage.googleapis.com/v1beta/openai/
     api-key: ${GEMINI_API_KEY}
     models: gemini-3.5-flash-lite, gemini-3.7-flash, gemini-3.6-flash, gemini-3.5-flash, gemini-3.8-flash
   groq:
-    # Groq free tier: 1,000 requests/day on gpt-oss-120b — final safety net.
+    # Groq published limits for gpt-oss-120b: 100 requests/day, 200K tokens/day
+    # and 8K tokens/minute. A long council run can use over 30K tokens, so this
+    # may cover only a handful of full questions — final safety net.
+    # Your own numbers are at https://console.groq.com/settings/limits
     base-url: https://api.groq.com/openai/v1
     api-key: ${GROQ_API_KEY}
     model: openai/gpt-oss-120b

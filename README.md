@@ -78,8 +78,8 @@ All optional; defaults shown.
 |---|---|---|
 | `CORS_ALLOWED_ORIGINS` | `https://ai-council-one-livid.vercel.app` | Comma-separated frontend origins. Add `http://localhost:5173` for local dev. |
 | `RATE_LIMIT_MAX_PER_WINDOW` / `RATE_LIMIT_WINDOW_SECONDS` | `5` / `60` | Burst limit per user. |
-| `RATE_LIMIT_PER_USER_DAILY` | `25` | Questions per user per UTC day. |
-| `RATE_LIMIT_GLOBAL_DAILY` | `200` | Questions per UTC day for the whole site (protects free LLM quota). |
+| `RATE_LIMIT_PER_USER_DAILY` | `10` | Questions per user per day (resets at midnight Pacific). |
+| `RATE_LIMIT_GLOBAL_DAILY` | `100` | Questions per day for the whole site. 5 LLM calls each; the sums are in `application.yaml`. |
 | `COUNCIL_TIME_BUDGET_SECONDS` | `150` | Hard cap on one council run. |
 | `OTP_MAX_EMAILS_PER_DAY` | `300` | Verification emails per UTC day, site-wide (Gmail limit is ~500). |
 

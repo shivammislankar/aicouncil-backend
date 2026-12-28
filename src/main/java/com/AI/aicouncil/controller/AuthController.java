@@ -16,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.ZoneOffset;
 import java.util.Map;
 
 /**
@@ -49,7 +50,7 @@ public class AuthController {
         this.rateLimiter = rateLimiter;
         this.firebaseUsers = firebaseUsers;
         // Per-user: 10 emails/day per account; global: maxEmailsPerDay.
-        this.emailQuota = new DailyUsageQuota(10, maxEmailsPerDay);
+        this.emailQuota = new DailyUsageQuota(10, maxEmailsPerDay, ZoneOffset.UTC);
     }
 
     public record OtpVerifyRequest(
