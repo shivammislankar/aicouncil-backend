@@ -89,5 +89,6 @@ class CouncilServiceRoutingTest {
 
         assertTrue(calls.isEmpty());
         assertTrue(response.getFinalAnswer().startsWith("I'm doing well"));
+        assertTrue(ask("howdy", "unused").getFinalAnswer().startsWith("Hello!"));
     }
 }

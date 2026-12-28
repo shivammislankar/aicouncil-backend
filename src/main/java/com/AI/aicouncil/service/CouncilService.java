@@ -256,7 +256,9 @@ public class CouncilService {
 
         // Skip all agents for simple greetings (saves API cost)
         if (isGreeting(question)) {
-            String opening = question.toLowerCase().contains("how") ? "I'm doing well, thanks for asking!" : "Hello!";
+            String asked = question.toLowerCase();
+            String opening = asked.contains("how") && !asked.contains("howdy")
+                    ? "I'm doing well, thanks for asking!" : "Hello!";
             return new CouncilResponse(
                     question,
                     Map.of(CouncilRole.GREETING, "Hello! How can I help you today?"),
