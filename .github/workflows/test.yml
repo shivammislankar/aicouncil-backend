@@ -39,6 +39,13 @@ jobs:
           PY
           rm key.pem
           echo "FIREBASE_SERVICE_ACCOUNT_PATH=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      # The daily limit tests count in a local Firestore.
+      - name: Start Firestore emulator
+        run: |
+          curl -sSf -o "$RUNNER_TEMP/firestore.jar" https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar
+          java -jar "$RUNNER_TEMP/firestore.jar" --host 127.0.0.1 --port 8085 &
+          curl -sSf -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8085
+          echo "FIRESTORE_EMULATOR_HOST=127.0.0.1:8085" >> "$GITHUB_ENV"
       - name: Run tests
         env:
           GEMINI_API_KEY: ci-dummy

@@ -4,6 +4,7 @@ import com.AI.aicouncil.security.DailyUsageQuota;
 import com.AI.aicouncil.security.FirebaseUserService;
 import com.AI.aicouncil.security.UserRateLimiter;
 import com.AI.aicouncil.service.OtpService;
+import com.google.cloud.firestore.Firestore;
 import com.google.firebase.auth.FirebaseToken;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -45,12 +46,13 @@ public class AuthController {
     public AuthController(OtpService otpService,
                           UserRateLimiter rateLimiter,
                           FirebaseUserService firebaseUsers,
+                          Firestore firestore,
                           @Value("${otp.max-emails-per-day:300}") int maxEmailsPerDay) {
         this.otpService = otpService;
         this.rateLimiter = rateLimiter;
         this.firebaseUsers = firebaseUsers;
         // Per-user: 10 emails/day per account; global: maxEmailsPerDay.
-        this.emailQuota = new DailyUsageQuota(10, maxEmailsPerDay, ZoneOffset.UTC);
+        this.emailQuota = new DailyUsageQuota("emails", 10, maxEmailsPerDay, ZoneOffset.UTC, firestore);
     }
 
     public record OtpVerifyRequest(

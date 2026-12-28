@@ -14,6 +14,9 @@ spring:
     password:
 
   jpa:
+    # Otherwise each question holds one of the 10 database connections for its
+    # whole run (up to 150s), and the 11th simultaneous question fails.
+    open-in-view: false
     hibernate:
       ddl-auto: update
 
@@ -62,6 +65,9 @@ rate-limit:
 council:
   # Hard cap on one council run (all five stages, retries included).
   time-budget-seconds: ${COUNCIL_TIME_BUDGET_SECONDS:150}
+  # AI calls running at once; each question uses one at a time, others wait.
+  # Raise it only with higher per-minute AI limits, or calls get rate-limited.
+  max-parallel-calls: ${COUNCIL_MAX_PARALLEL_CALLS:4}
 
 otp:
   enabled: ${OTP_ENABLED:false}
