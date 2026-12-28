@@ -20,7 +20,7 @@ if (-not $u.idToken) { 'signup failed'; exit 1 }
 $ans = & curl.exe -sS -m 60 -X POST "$BASE/api/council/ask" -H 'Content-Type: application/json' -H "Authorization: Bearer $($u.idToken)" --data "@$req" | ConvertFrom-Json
 'greeting=' + $ans.payload.greeting
 ''
-'=== rate limiter still active (16th quick hit -> 429) ==='
+'=== rate limiter still active (default 5 per minute -> 429) ==='
 $blocked = $false
 for ($i = 1; $i -le 17; $i++) {
   $c = & curl.exe -sS -m 30 -o NUL -w '%{http_code}' -X POST "$BASE/api/council/ask" -H 'Content-Type: application/json' -H "Authorization: Bearer $($u.idToken)" --data "@$req"

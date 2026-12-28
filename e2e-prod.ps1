@@ -1,6 +1,6 @@
 $BASE   = "https://aicouncil-backend.onrender.com"
 $WEBKEY = "AIzaSyDerXbBWG_RAWo9bjpdvDMyGzUjHxwsM1c"
-$ORIGIN = "https://aicouncil-one-livid.vercel.app"
+$ORIGIN = "https://ai-council-one-livid.vercel.app"
 $tmp = Join-Path $env:TEMP "e2e-body.txt"
 
 function PostJson($url, $json, $token) {
