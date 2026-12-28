@@ -81,6 +81,8 @@ All optional; defaults shown.
 | `RATE_LIMIT_PER_USER_DAILY` | `25` | Questions per user per UTC day. |
 | `RATE_LIMIT_GLOBAL_DAILY` | `200` | Questions per UTC day for the whole site (protects free LLM quota). |
 | `COUNCIL_TIME_BUDGET_SECONDS` | `150` | Hard cap on one council run. |
+| `OTP_ENABLED` | `false` (`true` in `render.yaml`) | Require email accounts to enter an emailed code before using the council. |
+| `BREVO_API_KEY` / `MAIL_FROM` | none | Brevo API key and verified sender address. Required on Render when `OTP_ENABLED` is `true`; set them in the Render dashboard, never in git. |
 | `OTP_MAX_EMAILS_PER_DAY` | `300` | Verification emails per UTC day, site-wide (Gmail limit is ~500). |
 
 Verified emails are written to Firebase (`emailVerified`), so they survive
